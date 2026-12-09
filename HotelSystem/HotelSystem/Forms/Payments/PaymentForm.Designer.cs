@@ -485,7 +485,7 @@ namespace HotelSystem
             lblReservationID.Name = "lblReservationID";
             lblReservationID.Size = new Size(177, 35);
             lblReservationID.TabIndex = 1;
-            lblReservationID.Text = "Reservation ID";
+            lblReservationID.Text = "Reservation Code";
             // 
             // panlsidebar
             // 
@@ -743,7 +743,7 @@ namespace HotelSystem
             // 
             // ReservationID
             // 
-            ReservationID.HeaderText = "Res. ID";
+            ReservationID.HeaderText = "Reservation Code";
             ReservationID.MinimumWidth = 6;
             ReservationID.Name = "ReservationID";
             // 

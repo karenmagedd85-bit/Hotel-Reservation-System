@@ -40,7 +40,7 @@ namespace HotelSystem
         /// <summary>
         /// THE place that decides permissions.
         /// Admin        -> every page.
-        /// Receptionist -> Dashboard, Customers, Reservations, Payments only.
+        /// Receptionist -> Dashboard, Rooms, Customers, Reservations, Payments.
         /// Change the list below if you want a different split.
         /// </summary>
         public static bool CanAccess(AppPage page)
@@ -52,6 +52,7 @@ namespace HotelSystem
             if (IsReceptionist)
             {
                 return page == AppPage.Dashboard
+                    || page == AppPage.Rooms
                     || page == AppPage.Customers
                     || page == AppPage.Reservations
                     || page == AppPage.Payments;

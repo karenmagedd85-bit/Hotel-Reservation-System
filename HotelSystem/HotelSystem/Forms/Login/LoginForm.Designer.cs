@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -69,11 +71,42 @@ namespace HotelSystem
 
         private void btnlogin_Click(object sender, EventArgs e)
         {
-            // Save the selected user role
-            Session.Start(txtusername.Text.Trim(), selectedRole);
+            string username = txtusername.Text.Trim();
+            string password = txtpassword.Text;
 
-            // Open Dashboard through Navigation
-            Nav.Go(AppPage.Dashboard, this);
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
+                MessageBox.Show("Enter your username and password.", "Login",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                string? databaseRole = UserStore.Validate(username, password);
+
+                if (databaseRole == null)
+                {
+                    MessageBox.Show("Incorrect username or password, or the account is inactive.", "Login failed",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                if (!string.Equals(databaseRole, selectedRole, StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show("Choose the role assigned to this account.", "Role mismatch",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                Session.Start(username, databaseRole);
+                Nav.Go(AppPage.Dashboard, this);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not verify the account in the database: " + ex.Message, "Database error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // Kept in case the Designer already references this event.

@@ -1,21 +1,60 @@
 
 using System;
+using System.Collections.Generic;
+using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
+using Microsoft.Data.SqlClient;
+using HotelSystem.Core;
+using HotelSystem.Network;
 
 namespace HotelSystem
 {
     public partial class DashboardForm : Form
     {
+        private int _networkClientCount;
+
         public DashboardForm()
         {
             InitializeComponent();
+            AddNetworkButton();
             Nav.Wire(this);
             this.Resize += (sender, e) => ResizeDashboard();
             SetupSidebarHover();
+        }
+
+        private void AddNetworkButton()
+        {
+            var button = new Button
+            {
+                Name = "btnHotelNetwork",
+                Text = "New Hotel Client",
+                Size = new Size(180, 38),
+                BackColor = Color.FromArgb(30, 83, 115),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Cursor = Cursors.Hand
+            };
+            button.FlatAppearance.BorderSize = 0;
+            button.Click += (_, _) => OpenNetworkWindow();
+            pnlHeader.Controls.Add(button);
+
+            void PositionButton() => button.Location = new Point(
+                Math.Max(20, pnlHeader.ClientSize.Width - button.Width - 24), 24);
+
+            pnlHeader.Resize += (_, _) => PositionButton();
+            PositionButton();
+        }
+
+        private void OpenNetworkWindow()
+        {
+            var clientForm = new HotelNetworkForm(++_networkClientCount);
+            clientForm.Show(this);
         }
 
         // ==========================================
@@ -30,6 +69,7 @@ namespace HotelSystem
             ResizeDashboard();
 
             LockRows();
+            LoadDashboardData();
         }
 
         private void LockRows()
@@ -133,13 +173,19 @@ namespace HotelSystem
 
             // Recent Reservations - use remaining screen space
             int tableTop = chartTop + chartHeight + 15;
+            int maxTableHeight = Math.Max(150, formHeight - tableTop - 15);
+            int rowsHeight = dgvRecentReservations.ColumnHeadersHeight +
+                Math.Max(1, dgvRecentReservations.Rows.Count) * 40 + 2;
+            int tablePanelHeight = Math.Min(
+                maxTableHeight,
+                Math.Max(180, 42 + rowsHeight));
 
             pnlRecentReservations.Location =
                 new Point(sidebarWidth + margin, tableTop);
 
             pnlRecentReservations.Size = new Size(
                 contentWidth - margin * 2,
-                Math.Max(150, formHeight - tableTop - 15)
+                tablePanelHeight
             );
 
             lblRecentReservations.Location = new Point(0, 0);
@@ -182,7 +228,7 @@ namespace HotelSystem
             ApplyButtonHover(btnReportsandStatistics, false);
         }
 
-       
+
           private void ApplyButtonHover(Button btn, bool isActive)
         {
             // Button colors
@@ -215,7 +261,7 @@ namespace HotelSystem
                 btn.ForeColor = Color.White;
             };
         }
-        
+
         // ==========================================
         // ROUNDED PANELS
         // ==========================================
@@ -375,22 +421,14 @@ namespace HotelSystem
             series.ChartArea = "RoomArea";
             series.Legend = "RoomLegend";
             series["DoughnutRadius"] = "65";
-
-            DataPoint occupied = new DataPoint();
-            occupied.SetValueY(385);
-            occupied.Color = Color.RoyalBlue;
-            occupied.LegendText = "Occupied";
-
-            DataPoint available = new DataPoint();
-            available.SetValueY(115);
-            available.Color = Color.LightSteelBlue;
-            available.LegendText = "Available";
-
-            series.Points.Add(occupied);
-            series.Points.Add(available);
+            series.IsValueShownAsLabel = false;
+            series.Label = string.Empty;
+            series["PieLabelStyle"] = "Disabled";
 
             chartroomoccupancy.Series.Add(series);
             chartroomoccupancy.BackColor = Color.Transparent;
+
+            lblRoomOccupancy.Text = "Room Status";
         }
 
         // ==========================================
@@ -415,8 +453,6 @@ namespace HotelSystem
                 new Font("Segoe UI", 8);
 
             area.AxisY.Minimum = 0;
-            area.AxisY.Maximum = 30;
-            area.AxisY.Interval = 5;
 
             area.AxisX.MajorGrid.Enabled = false;
 
@@ -430,16 +466,173 @@ namespace HotelSystem
             series.ChartType = SeriesChartType.Column;
             series.ChartArea = "BookingsArea";
             series.Color = Color.RoyalBlue;
-
-            series.Points.AddXY("Jan", 12);
-            series.Points.AddXY("Feb", 16);
-            series.Points.AddXY("Mar", 14);
-            series.Points.AddXY("Apr", 20);
-            series.Points.AddXY("May", 24);
-            series.Points.AddXY("June", 22);
+            series.IsVisibleInLegend = false;
 
             chart1.Series.Add(series);
             chart1.BackColor = Color.Transparent;
+
+            lblbookingoverview.Text = "Reservations by Month";
+        }
+
+        private void LoadDashboardData()
+        {
+            lblnumofrooms.Text = "0";
+            lblnumofavailablerooms.Text = "0";
+            lblnumoccupiedrooms.Text = "0";
+            lblnumtotalbooking.Text = "0";
+
+            try
+            {
+                using var connection = new SqlConnection(Db.ConnectionString);
+                connection.Open();
+
+                LoadDashboardSummary(connection);
+                LoadRoomOccupancyChart(connection);
+                LoadBookingsChart(connection);
+                LoadRecentReservations(connection);
+                ResizeDashboard();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not load dashboard data: " + ex.Message,
+                    "Dashboard", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadDashboardSummary(SqlConnection connection)
+        {
+            const string sql = @"
+                SELECT
+                    (SELECT COUNT(*) FROM dbo.Rooms) AS TotalRooms,
+                    (SELECT COUNT(*) FROM dbo.Rooms WHERE Status = N'Available') AS AvailableRooms,
+                    (SELECT COUNT(*) FROM dbo.Rooms WHERE Status = N'Occupied') AS OccupiedRooms,
+                    (SELECT COUNT(*) FROM dbo.Reservations) AS TotalBookings;";
+
+            using var command = new SqlCommand(sql, connection);
+            using var reader = command.ExecuteReader();
+
+            if (!reader.Read())
+                return;
+
+            lblnumofrooms.Text = Convert.ToInt32(reader["TotalRooms"]).ToString("N0");
+            lblnumofavailablerooms.Text = Convert.ToInt32(reader["AvailableRooms"]).ToString("N0");
+            lblnumoccupiedrooms.Text = Convert.ToInt32(reader["OccupiedRooms"]).ToString("N0");
+            lblnumtotalbooking.Text = Convert.ToInt32(reader["TotalBookings"]).ToString("N0");
+        }
+
+        private void LoadRoomOccupancyChart(SqlConnection connection)
+        {
+            Series series = chartroomoccupancy.Series["Occupancy"];
+            series.Points.Clear();
+
+            const string sql = @"
+                SELECT Status, COUNT(*) AS RoomCount
+                FROM dbo.Rooms
+                GROUP BY Status
+                ORDER BY Status;";
+
+            using var command = new SqlCommand(sql, connection);
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                string status = Convert.ToString(reader["Status"]) ?? "Unknown";
+                int roomCount = Convert.ToInt32(reader["RoomCount"]);
+                int pointIndex = series.Points.AddXY(status, roomCount);
+                series.Points[pointIndex].LegendText = $"{status}: {roomCount}";
+                series.Points[pointIndex].Color = GetRoomStatusColor(status);
+            }
+        }
+
+        private static Color GetRoomStatusColor(string status)
+        {
+            if (status.Equals("Available", StringComparison.OrdinalIgnoreCase))
+                return Color.MediumSeaGreen;
+            if (status.Equals("Occupied", StringComparison.OrdinalIgnoreCase))
+                return Color.IndianRed;
+            if (status.Equals("Reserved", StringComparison.OrdinalIgnoreCase))
+                return Color.Goldenrod;
+            if (status.Equals("Maintenance", StringComparison.OrdinalIgnoreCase))
+                return Color.Silver;
+
+            return Color.SteelBlue;
+        }
+
+        private void LoadBookingsChart(SqlConnection connection)
+        {
+            Series series = chart1.Series["Bookings"];
+            series.Points.Clear();
+
+            DateTime firstMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1)
+                .AddMonths(-5);
+            DateTime endMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1)
+                .AddMonths(1);
+
+            var monthlyBookings = new Dictionary<DateTime, int>();
+
+            const string sql = @"
+                SELECT DATEFROMPARTS(YEAR(CheckInDate), MONTH(CheckInDate), 1) AS MonthStart,
+                       COUNT(*) AS BookingCount
+                FROM dbo.Reservations
+                WHERE CheckInDate >= @StartDate
+                  AND CheckInDate < @EndDate
+                GROUP BY YEAR(CheckInDate), MONTH(CheckInDate);";
+
+            using (var command = new SqlCommand(sql, connection))
+            {
+                command.Parameters.Add("@StartDate", SqlDbType.DateTime2).Value = firstMonth;
+                command.Parameters.Add("@EndDate", SqlDbType.DateTime2).Value = endMonth;
+
+                using var reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    DateTime month = Convert.ToDateTime(reader["MonthStart"]);
+                    monthlyBookings[month] = Convert.ToInt32(reader["BookingCount"]);
+                }
+            }
+
+            for (int i = 0; i < 6; i++)
+            {
+                DateTime month = firstMonth.AddMonths(i);
+                monthlyBookings.TryGetValue(month, out int bookingCount);
+                series.Points.AddXY(month.ToString("MMM", CultureInfo.InvariantCulture), bookingCount);
+            }
+        }
+
+        private void LoadRecentReservations(SqlConnection connection)
+        {
+            dgvRecentReservations.Rows.Clear();
+
+            const string sql = @"
+                SELECT TOP (10)
+                       r.ReservationId,
+                       c.FullName,
+                       rm.RoomNumber,
+                       r.CheckInDate,
+                       r.CheckOutDate,
+                       r.Status
+                FROM dbo.Reservations AS r
+                INNER JOIN dbo.Customers AS c
+                    ON c.CustomerId = r.CustomerId
+                INNER JOIN dbo.Rooms AS rm
+                    ON rm.RoomId = r.RoomId
+                ORDER BY r.ReservationId DESC;";
+
+            using var command = new SqlCommand(sql, connection);
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                AddReservation(
+                    ReservationCode.Format(reader["ReservationId"]),
+                    Convert.ToString(reader["FullName"]) ?? "",
+                    Convert.ToString(reader["RoomNumber"]) ?? "",
+                    Convert.ToDateTime(reader["CheckInDate"]).ToString("dd/MM/yyyy"),
+                    Convert.ToDateTime(reader["CheckOutDate"]).ToString("dd/MM/yyyy"),
+                    Convert.ToString(reader["Status"]) ?? "");
+            }
+
+            LockRows();
         }
 
         // ==========================================
@@ -463,6 +656,13 @@ namespace HotelSystem
 
             dgvRecentReservations.AutoSizeColumnsMode =
                 DataGridViewAutoSizeColumnsMode.Fill;
+
+            colBookingID.FillWeight = 115;
+            colCustomerName.FillWeight = 130;
+            colRoomNumber.FillWeight = 85;
+            colCheckIn.FillWeight = 105;
+            colCheckOut.FillWeight = 105;
+            colStatus.FillWeight = 95;
 
             dgvRecentReservations.BackgroundColor = Color.White;
             dgvRecentReservations.BorderStyle = BorderStyle.None;
@@ -492,34 +692,7 @@ namespace HotelSystem
 
             if (dgvRecentReservations.Rows.Count == 0)
             {
-                AddReservation("B00124", "Ahmed Hassan", "101",
-                    "01-11-2026", "04-11-2026", "Confirmed");
 
-                AddReservation("B00125", "Sara Mohamed", "205",
-                    "01-11-2026", "03-11-2026", "Checked In");
-
-                AddReservation("B00126", "Omar Ali", "310",
-                    "02-11-2026", "05-11-2026", "Pending");
-
-                AddReservation("B00127", "Nada Mahmoud", "402",
-                    "03-11-2026", "06-11-2026", "Confirmed");
-
-                AddReservation("B00128", "Mariam Adel", "215",
-                    "04-11-2026", "07-11-2026", "Confirmed");
-                AddReservation("B00129", "Youssef Adel", "108",
-                "05-11-2026", "08-11-2026", "Confirmed");
-
-                AddReservation("B00130", "Laila Mostafa", "220",
-                    "05-11-2026", "09-11-2026", "Pending");
-
-                AddReservation("B00131", "Karim Samir", "315",
-                    "06-11-2026", "10-11-2026", "Checked In");
-
-                AddReservation("B00132", "Mona Ashraf", "405",
-                    "06-11-2026", "11-11-2026", "Confirmed");
-
-                AddReservation("B00133", "Adam Hany", "212",
-                    "07-11-2026", "12-11-2026", "Pending");
             }
         }
 
@@ -544,14 +717,17 @@ namespace HotelSystem
                 dgvRecentReservations.Rows[rowIndex]
                 .Cells["colStatus"];
 
-            if (status == "Confirmed")
+            if (status.Equals("Confirmed", StringComparison.OrdinalIgnoreCase))
                 statusCell.Style.ForeColor = Color.Green;
 
-            else if (status == "Pending")
+            else if (status.Equals("Pending", StringComparison.OrdinalIgnoreCase))
                 statusCell.Style.ForeColor = Color.DarkOrange;
 
-            else if (status == "Checked In")
+            else if (status.Equals("Checked In", StringComparison.OrdinalIgnoreCase))
                 statusCell.Style.ForeColor = Color.RoyalBlue;
+
+            else if (status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase))
+                statusCell.Style.ForeColor = Color.Red;
 
             statusCell.Style.Font =
                 new Font("Segoe UI", 9, FontStyle.Bold);
@@ -729,25 +905,7 @@ namespace HotelSystem
         // Identify currently opened form
         private AppPage GetCurrentPage()
         {
-            if (this is DashboardForm)
-                return AppPage.Dashboard;
-
-            if (this is RoomsForm)
-                return AppPage.Rooms;
-
-            if (this is CustomersForm)
-                return AppPage.Customers;
-
-            if (this is ReservationForm)
-                return AppPage.Reservations;
-
-            if (this is PaymentForm)
-                return AppPage.Payments;
-
-            if (this is ReportsForm)
-                return AppPage.Reports;
-
-            return AppPage.Login;
+            return AppPage.Dashboard;
         }
 
     }

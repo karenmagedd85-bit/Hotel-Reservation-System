@@ -29,17 +29,9 @@ namespace HotelSystem
             System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea5 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
             System.Windows.Forms.DataVisualization.Charting.Legend legend5 = new System.Windows.Forms.DataVisualization.Charting.Legend();
             System.Windows.Forms.DataVisualization.Charting.Series series5 = new System.Windows.Forms.DataVisualization.Charting.Series();
-            System.Windows.Forms.DataVisualization.Charting.DataPoint dataPoint17 = new System.Windows.Forms.DataVisualization.Charting.DataPoint(0D, 385D);
-            System.Windows.Forms.DataVisualization.Charting.DataPoint dataPoint18 = new System.Windows.Forms.DataVisualization.Charting.DataPoint(0D, 115D);
             System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea6 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
             System.Windows.Forms.DataVisualization.Charting.Legend legend6 = new System.Windows.Forms.DataVisualization.Charting.Legend();
             System.Windows.Forms.DataVisualization.Charting.Series series6 = new System.Windows.Forms.DataVisualization.Charting.Series();
-            System.Windows.Forms.DataVisualization.Charting.DataPoint dataPoint19 = new System.Windows.Forms.DataVisualization.Charting.DataPoint(0D, 12D);
-            System.Windows.Forms.DataVisualization.Charting.DataPoint dataPoint20 = new System.Windows.Forms.DataVisualization.Charting.DataPoint(0D, 16D);
-            System.Windows.Forms.DataVisualization.Charting.DataPoint dataPoint21 = new System.Windows.Forms.DataVisualization.Charting.DataPoint(0D, 14D);
-            System.Windows.Forms.DataVisualization.Charting.DataPoint dataPoint22 = new System.Windows.Forms.DataVisualization.Charting.DataPoint(0D, 20D);
-            System.Windows.Forms.DataVisualization.Charting.DataPoint dataPoint23 = new System.Windows.Forms.DataVisualization.Charting.DataPoint(0D, 24D);
-            System.Windows.Forms.DataVisualization.Charting.DataPoint dataPoint24 = new System.Windows.Forms.DataVisualization.Charting.DataPoint(0D, 22D);
             pnlSidebar = new Panel();
             btnlogout = new Button();
             piclogout = new PictureBox();
@@ -408,7 +400,7 @@ namespace HotelSystem
             lblnumofrooms.Name = "lblnumofrooms";
             lblnumofrooms.Size = new Size(137, 66);
             lblnumofrooms.TabIndex = 2;
-            lblnumofrooms.Text = "500";
+            lblnumofrooms.Text = "0";
             // 
             // iconPicrooms
             // 
@@ -455,7 +447,7 @@ namespace HotelSystem
             lblnumofavailablerooms.Name = "lblnumofavailablerooms";
             lblnumofavailablerooms.Size = new Size(137, 66);
             lblnumofavailablerooms.TabIndex = 2;
-            lblnumofavailablerooms.Text = "115";
+            lblnumofavailablerooms.Text = "0";
             // 
             // iconPictureBox1
             // 
@@ -501,7 +493,7 @@ namespace HotelSystem
             lblnumoccupiedrooms.Name = "lblnumoccupiedrooms";
             lblnumoccupiedrooms.Size = new Size(137, 66);
             lblnumoccupiedrooms.TabIndex = 2;
-            lblnumoccupiedrooms.Text = "385";
+            lblnumoccupiedrooms.Text = "0";
             // 
             // lbloccupiedrooms
             // 
@@ -563,7 +555,7 @@ namespace HotelSystem
             lblnumtotalbooking.Name = "lblnumtotalbooking";
             lblnumtotalbooking.Size = new Size(137, 66);
             lblnumtotalbooking.TabIndex = 1;
-            lblnumtotalbooking.Text = "390";
+            lblnumtotalbooking.Text = "0";
             // 
             // lbltotalbooking
             // 
@@ -599,16 +591,6 @@ namespace HotelSystem
             series5.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Doughnut;
             series5.Legend = "Legend1";
             series5.Name = "Series1";
-            dataPoint17.AxisLabel = "occupied";
-            dataPoint17.Color = Color.RoyalBlue;
-            dataPoint17.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataPoint17.LabelForeColor = Color.Black;
-            dataPoint17.MarkerSize = 2;
-            dataPoint18.AxisLabel = "Available";
-            dataPoint18.Color = Color.LightSteelBlue;
-            dataPoint18.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            series5.Points.Add(dataPoint17);
-            series5.Points.Add(dataPoint18);
             chartroomoccupancy.Series.Add(series5);
             chartroomoccupancy.Size = new Size(530, 266);
             chartroomoccupancy.TabIndex = 1;
@@ -738,36 +720,6 @@ namespace HotelSystem
             series6.IsVisibleInLegend = false;
             series6.Legend = "Legend1";
             series6.Name = "Series1";
-            dataPoint19.AxisLabel = "Jan";
-            dataPoint19.Color = Color.RoyalBlue;
-            dataPoint19.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataPoint19.Label = "";
-            dataPoint20.AxisLabel = "Feb";
-            dataPoint20.Color = Color.RoyalBlue;
-            dataPoint20.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataPoint20.Label = "";
-            dataPoint21.AxisLabel = "Mar";
-            dataPoint21.Color = Color.RoyalBlue;
-            dataPoint21.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataPoint21.Label = "";
-            dataPoint22.AxisLabel = "Apr";
-            dataPoint22.Color = Color.RoyalBlue;
-            dataPoint22.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataPoint22.Label = "";
-            dataPoint23.AxisLabel = "May";
-            dataPoint23.Color = Color.RoyalBlue;
-            dataPoint23.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataPoint23.Label = "";
-            dataPoint24.AxisLabel = "June";
-            dataPoint24.Color = Color.RoyalBlue;
-            dataPoint24.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataPoint24.Label = "";
-            series6.Points.Add(dataPoint19);
-            series6.Points.Add(dataPoint20);
-            series6.Points.Add(dataPoint21);
-            series6.Points.Add(dataPoint22);
-            series6.Points.Add(dataPoint23);
-            series6.Points.Add(dataPoint24);
             chart1.Series.Add(series6);
             chart1.Size = new Size(525, 266);
             chart1.TabIndex = 1;

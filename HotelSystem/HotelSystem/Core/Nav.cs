@@ -1,3 +1,5 @@
+using HotelSystem.Network;
+
 namespace HotelSystem
 {
     /// <summary>Opens pages, links the sidebar buttons of every form, and enforces permissions.</summary>
@@ -72,9 +74,25 @@ namespace HotelSystem
                     next.WindowState = FormWindowState.Maximized;
             }
 
+            if (target != AppPage.Login)
+                TransferNetworkWindowTo(next);
+
             Context.MainForm = next;   // switch first so closing the old form does not end the app
             next.Show();
             from?.Close();
+        }
+
+        private static void TransferNetworkWindowTo(Form next)
+        {
+            HotelNetworkForm? networkForm = Application.OpenForms
+                .OfType<HotelNetworkForm>()
+                .FirstOrDefault(form => !form.IsDisposed);
+
+            if (networkForm is null || ReferenceEquals(networkForm.Owner, next))
+                return;
+
+            networkForm.Owner?.RemoveOwnedForm(networkForm);
+            next.AddOwnedForm(networkForm);
         }
 
         public static void Logout(Form from)

@@ -7,21 +7,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Microsoft.Data.SqlClient;
+using HotelSystem.Core;
 
 namespace HotelSystem
 {
     public partial class PaymentForm : Form
     {
-        private int nextPaymentNumber = 1;
-
-        private readonly Dictionary<string, string> reservationGuests = new Dictionary<string, string>
-        {
-            ["B00124"] = "Ahmed Hassan",
-            ["B00125"] = "Sara Mohamed",
-            ["B00126"] = "Omar Ali",
-            ["B00127"] = "Nada Mahmoud",
-            ["B00128"] = "Mariam Adel"
-        };
+        private decimal selectedBalanceDue;
 
         public PaymentForm()
         {
@@ -31,8 +24,14 @@ namespace HotelSystem
 
             Nav.Wire(this);
 
-            SetupSidebarHover();
             ApplyResponsiveLayout();
+            SetupSidebarHover();
+
+            // Keep the Reports link readable on the dark sidebar with Windows themes.
+            btnReports.ForeColor = Color.White;
+            btnReports.BackColor = normalColor;
+            btnReports.UseVisualStyleBackColor = false;
+            btnReports.FlatStyle = FlatStyle.Flat;
         }
         private void lblSubtitle_Click(object sender, EventArgs e)
         {
@@ -66,13 +65,20 @@ namespace HotelSystem
 
         private void BK003_SelectedIndexChanged(object sender, EventArgs e)
         {
-            string reservationId = cbReservationId.SelectedItem?.ToString() ?? string.Empty;
-            if (reservationGuests.TryGetValue(reservationId, out string guestName))
-                txtGuestName.Text = guestName;
-            else
-                txtGuestName.Clear();
-        }
+            txtPaymentAmount.Clear();
 
+            if (cbReservationId.SelectedItem is not DataRowView reservation)
+            {
+                txtGuestName.Clear();
+                txtTotalAmount.Clear();
+                selectedBalanceDue = 0;
+                return;
+            }
+
+            txtGuestName.Text = Convert.ToString(reservation["FullName"]) ?? "";
+            selectedBalanceDue = Convert.ToDecimal(reservation["BalanceDue"]);
+            txtTotalAmount.Text = selectedBalanceDue.ToString("0.00");
+        }
         private void iconPictureBox3_Click(object sender, EventArgs e)
         {
 
@@ -124,8 +130,7 @@ namespace HotelSystem
 
         private void btnConfirmPayment_Click(object sender, EventArgs e)
         {
-            string reservationId = cbReservationId.SelectedItem?.ToString() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(reservationId))
+            if (!int.TryParse(Convert.ToString(cbReservationId.SelectedValue), out int reservationId))
             {
                 MessageBox.Show("Please select a reservation.", "Payment",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -133,27 +138,11 @@ namespace HotelSystem
                 return;
             }
 
-            string guestName = txtGuestName.Text.Trim();
-            if (string.IsNullOrWhiteSpace(guestName))
-            {
-                MessageBox.Show("Please enter the guest name.", "Payment",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtGuestName.Focus();
-                return;
-            }
-
-            if (!decimal.TryParse(txtTotalAmount.Text, out decimal totalAmount) || totalAmount <= 0)
-            {
-                MessageBox.Show("Please enter a valid total amount.", "Payment",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtTotalAmount.Focus();
-                return;
-            }
-
             if (!decimal.TryParse(txtPaymentAmount.Text, out decimal paymentAmount) ||
-                paymentAmount <= 0 || paymentAmount > totalAmount)
+                paymentAmount <= 0 || paymentAmount > selectedBalanceDue)
             {
-                MessageBox.Show("Enter a payment amount greater than zero and no more than the total amount.",
+                MessageBox.Show(
+                    $"Enter an amount greater than zero and no more than the remaining balance ({selectedBalanceDue:0.00}).",
                     "Payment", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtPaymentAmount.Focus();
                 return;
@@ -179,18 +168,83 @@ namespace HotelSystem
                 return;
             }
 
-            string paymentId = $"P{nextPaymentNumber:000}";
-            dgvPayments.Rows.Add(paymentId, guestName, reservationId,
-                paymentAmount.ToString("N2"), paymentMethod, paymentStatus);
-            nextPaymentNumber++;
-            UpdatePaymentSummary();
-            ClearPaymentFields();
-            MessageBox.Show("Payment recorded successfully.", "Payment",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                using var connection = new SqlConnection(Db.ConnectionString);
+                connection.Open();
+                using var transaction = connection.BeginTransaction(IsolationLevel.Serializable);
+
+                const string balanceSql = @"
+                    SELECT r.TotalAmount - COALESCE
+                    (
+                        (
+                            SELECT SUM(p.Amount)
+                            FROM dbo.Payments AS p WITH (UPDLOCK, HOLDLOCK)
+                            WHERE p.ReservationId = r.ReservationId
+                              AND p.Status = N'Paid'
+                        ), 0
+                    )
+                    FROM dbo.Reservations AS r WITH (UPDLOCK, HOLDLOCK)
+                    WHERE r.ReservationId = @ReservationId
+                      AND r.Status IN (N'Confirmed', N'Checked In', N'Checked Out');";
+
+                decimal currentBalance;
+                using (var balanceCommand = new SqlCommand(balanceSql, connection, transaction))
+                {
+                    balanceCommand.Parameters.AddWithValue("@ReservationId", reservationId);
+                    object? balanceValue = balanceCommand.ExecuteScalar();
+                    if (balanceValue == null || balanceValue == DBNull.Value)
+                    {
+                        transaction.Rollback();
+                        MessageBox.Show("This reservation cannot receive a payment.", "Payment",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        LoadReservationOptions();
+                        ClearPaymentFields();
+                        return;
+                    }
+
+                    currentBalance = Convert.ToDecimal(balanceValue);
+                }
+
+                if (paymentAmount > currentBalance)
+                {
+                    transaction.Rollback();
+                    MessageBox.Show(
+                        $"The remaining balance changed. The current balance is {currentBalance:0.00}. Select the reservation again.",
+                        "Payment", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    LoadReservationOptions();
+                    ClearPaymentFields();
+                    return;
+                }
+
+                const string insertSql = @"
+                    INSERT INTO dbo.Payments (ReservationId, Amount, PaymentMethod, Status)
+                    VALUES (@ReservationId, @Amount, @Method, @Status);";
+
+                using (var command = new SqlCommand(insertSql, connection, transaction))
+                {
+                    command.Parameters.AddWithValue("@ReservationId", reservationId);
+                    command.Parameters.AddWithValue("@Amount", paymentAmount);
+                    command.Parameters.AddWithValue("@Method", paymentMethod);
+                    command.Parameters.AddWithValue("@Status", paymentStatus);
+                    command.ExecuteNonQuery();
+                }
+
+                transaction.Commit();
+
+                LoadPayments();
+                LoadReservationOptions();
+                ClearPaymentFields();
+
+                MessageBox.Show("Payment recorded successfully.", "Payment",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not save the payment: " + ex.Message,
+                    "Payment", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
-
-       
-
         private void picclear_Click(object sender, EventArgs e)
         {
             ClearPaymentFields();
@@ -207,11 +261,11 @@ namespace HotelSystem
             txtGuestName.Clear();
             txtTotalAmount.Clear();
             txtPaymentAmount.Clear();
+            selectedBalanceDue = 0;
             cmbPaymentStatus.SelectedItem = "Paid";
             UpdatePaymentSummary();
             rbCreditCard.Checked = true;
         }
-
         private void Picture_Click(object sender, EventArgs e)
         {
 
@@ -241,39 +295,111 @@ namespace HotelSystem
         {
 
         }
+        private void LoadReservationOptions()
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT r.ReservationId,
+                           c.FullName,
+                           r.TotalAmount,
+                           r.TotalAmount - COALESCE(
+                               SUM(CASE WHEN p.Status = N'Paid'
+                                        THEN p.Amount ELSE 0 END), 0) AS BalanceDue
+                    FROM dbo.Reservations AS r
+                    INNER JOIN dbo.Customers AS c
+                        ON c.CustomerId = r.CustomerId
+                    LEFT JOIN dbo.Payments AS p
+                        ON p.ReservationId = r.ReservationId
+                    WHERE r.Status IN (N'Confirmed', N'Checked In', N'Checked Out')
+                    GROUP BY r.ReservationId, c.FullName, r.TotalAmount
+                    HAVING r.TotalAmount - COALESCE(
+                               SUM(CASE WHEN p.Status = N'Paid'
+                                        THEN p.Amount ELSE 0 END), 0) > 0
+                    ORDER BY r.ReservationId;";
+
+                using var connection = new SqlConnection(Db.ConnectionString);
+                using var adapter = new SqlDataAdapter(sql, connection);
+                var reservations = new DataTable();
+                adapter.Fill(reservations);
+
+                reservations.Columns.Add("ReservationCode", typeof(string));
+                foreach (DataRow reservation in reservations.Rows)
+                {
+                    reservation["ReservationCode"] =
+                        ReservationCode.Format(reservation["ReservationId"]);
+                }
+
+                cbReservationId.DataSource = null;
+                cbReservationId.DisplayMember = "ReservationCode";
+                cbReservationId.ValueMember = "ReservationId";
+                cbReservationId.DataSource = reservations;
+                cbReservationId.SelectedIndex = -1;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not load reservations for payment: " + ex.Message);
+            }
+        }
+
         private void LoadPayments()
         {
-            dgvPayments.Rows.Clear();
+            try
+            {
+                dgvPayments.Rows.Clear();
 
-            dgvPayments.Rows.Add(
-                "P001", "Ahmed Khaled", "R001",
-                "6,000", "Card", "Paid");
+                const string sql = @"
+                    SELECT p.PaymentId,
+                           c.FullName,
+                           p.ReservationId,
+                           p.Amount,
+                           p.PaymentMethod,
+                           p.Status
+                    FROM dbo.Payments AS p
+                    INNER JOIN dbo.Reservations AS r
+                        ON r.ReservationId = p.ReservationId
+                    INNER JOIN dbo.Customers AS c
+                        ON c.CustomerId = r.CustomerId
+                    ORDER BY p.PaymentId DESC;";
 
-            dgvPayments.Rows.Add(
-                "P002", "Sara Mohamed", "R002",
-                "3,000", "Cash", "Paid");
+                using var connection = new SqlConnection(Db.ConnectionString);
+                using var command = new SqlCommand(sql, connection);
+                connection.Open();
 
-            dgvPayments.Rows.Add(
-                "P003", "Omar Hassan", "R003",
-                "5,000", "Card", "Pending");
+                using var reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    dgvPayments.Rows.Add(
+                        Convert.ToString(reader["PaymentId"]) ?? "",
+                        Convert.ToString(reader["FullName"]) ?? "",
+                        ReservationCode.Format(reader["ReservationId"]),
+                        Convert.ToDecimal(reader["Amount"]).ToString("N2"),
+                        Convert.ToString(reader["PaymentMethod"]) ?? "",
+                        Convert.ToString(reader["Status"]) ?? "");
+                }
 
-            dgvPayments.Rows.Add(
-                "P004", "Nour Adel", "R004",
-                "4,000", "Cash", "Paid");
-
-            dgvPayments.Rows.Add(
-                "P005", "Youssef Tarek", "R005",
-                "6,000", "Card", "Refunded");
+                UpdatePaymentSummary();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not load payments: " + ex.Message);
+            }
         }
 
         private void PaymentForm_Load(object sender, EventArgs e)
         {
-            cbReservationId.Items.Clear();
-            cbReservationId.Items.AddRange(reservationGuests.Keys.Cast<object>().ToArray());
+            cbReservationId.DropDownStyle = ComboBoxStyle.DropDownList;
+            txtGuestName.ReadOnly = true;
+            txtTotalAmount.ReadOnly = true;
+            lblTotalAmount.Text = "Balance Due";
 
             cmbPaymentStatus.Items.Clear();
-            cmbPaymentStatus.Items.AddRange(new object[] { "Paid", "Pending", "Cancelled", "Refunded" });
+            cmbPaymentStatus.Items.AddRange(
+                new object[] { "Paid", "Pending", "Cancelled", "Refunded" });
             cmbPaymentStatus.SelectedItem = "Paid";
+
+            LoadReservationOptions();
+            LoadPayments();
         }
         private void UpdatePaymentSummary()
         {
@@ -414,25 +540,7 @@ namespace HotelSystem
         // Identify currently opened form
         private AppPage GetCurrentPage()
         {
-            if (this is DashboardForm)
-                return AppPage.Dashboard;
-
-            if (this is RoomsForm)
-                return AppPage.Rooms;
-
-            if (this is CustomersForm)
-                return AppPage.Customers;
-
-            if (this is ReservationForm)
-                return AppPage.Reservations;
-
-            if (this is PaymentForm)
-                return AppPage.Payments;
-
-            if (this is ReportsForm)
-                return AppPage.Reports;
-
-            return AppPage.Login;
+            return AppPage.Payments;
         }
 
 

@@ -6,7 +6,7 @@ namespace HotelSystem
         /// Required designer variable.
         /// </summary>
         private System.ComponentModel.IContainer components = null;
-       
+
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>
@@ -28,10 +28,12 @@ namespace HotelSystem
         /// </summary>
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ReservationForm));
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             pnlSidebar = new Panel();
+            piclogout = new PictureBox();
+            btnlogout = new Button();
             pictureBox4 = new PictureBox();
             pictureBox3 = new PictureBox();
             pictureBox2 = new PictureBox();
@@ -60,8 +62,14 @@ namespace HotelSystem
             colCheckOut = new DataGridViewTextBoxColumn();
             colStatus = new DataGridViewTextBoxColumn();
             pnlNewReservation = new Panel();
+            lbltotalamount = new Label();
+            txtTotalAmount = new TextBox();
             btnConfirmReg = new Button();
+            btnUpdateReservation = new Button();
             btnCancel = new Button();
+            btnCancelReservation = new Button();
+            btnCheckIn = new Button();
+            btnCheckOut = new Button();
             lblReservationID = new Label();
             textBox1 = new TextBox();
             txtRoomType = new TextBox();
@@ -72,9 +80,8 @@ namespace HotelSystem
             lblRoom = new Label();
             lblReservationInfo = new Label();
             panel1 = new Panel();
-            btnlogout = new Button();
-            piclogout = new PictureBox();
             pnlSidebar.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)piclogout).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox4).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox3).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).BeginInit();
@@ -85,11 +92,10 @@ namespace HotelSystem
             ((System.ComponentModel.ISupportInitialize)dgvReservations).BeginInit();
             pnlNewReservation.SuspendLayout();
             panel1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)piclogout).BeginInit();
             SuspendLayout();
-            // 
+            //
             // pnlSidebar
-            // 
+            //
             pnlSidebar.BackColor = Color.FromArgb(6, 40, 62);
             pnlSidebar.Controls.Add(piclogout);
             pnlSidebar.Controls.Add(btnlogout);
@@ -112,9 +118,36 @@ namespace HotelSystem
             pnlSidebar.Size = new Size(400, 1175);
             pnlSidebar.TabIndex = 0;
             pnlSidebar.Paint += pnlSidebar_Paint;
-            // 
+            //
+            // piclogout
+            //
+            piclogout.BackColor = Color.Transparent;
+            piclogout.Image = (Image)resources.GetObject("piclogout.Image");
+            piclogout.Location = new Point(10, 1045);
+            piclogout.Margin = new Padding(3, 4, 3, 4);
+            piclogout.Name = "piclogout";
+            piclogout.Size = new Size(40, 40);
+            piclogout.SizeMode = PictureBoxSizeMode.Zoom;
+            piclogout.TabIndex = 19;
+            piclogout.TabStop = false;
+            //
+            // btnlogout
+            //
+            btnlogout.BackColor = Color.FromArgb(6, 40, 62);
+            btnlogout.FlatAppearance.BorderSize = 0;
+            btnlogout.FlatStyle = FlatStyle.Flat;
+            btnlogout.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnlogout.ForeColor = Color.White;
+            btnlogout.Location = new Point(50, 1034);
+            btnlogout.Name = "btnlogout";
+            btnlogout.Size = new Size(288, 62);
+            btnlogout.TabIndex = 17;
+            btnlogout.Text = "Logout";
+            btnlogout.TextAlign = ContentAlignment.MiddleLeft;
+            btnlogout.UseVisualStyleBackColor = false;
+            //
             // pictureBox4
-            // 
+            //
             pictureBox4.Image = (Image)resources.GetObject("pictureBox4.Image");
             pictureBox4.Location = new Point(10, 920);
             pictureBox4.Name = "pictureBox4";
@@ -122,9 +155,9 @@ namespace HotelSystem
             pictureBox4.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox4.TabIndex = 13;
             pictureBox4.TabStop = false;
-            // 
+            //
             // pictureBox3
-            // 
+            //
             pictureBox3.Image = (Image)resources.GetObject("pictureBox3.Image");
             pictureBox3.Location = new Point(10, 820);
             pictureBox3.Name = "pictureBox3";
@@ -132,9 +165,9 @@ namespace HotelSystem
             pictureBox3.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox3.TabIndex = 12;
             pictureBox3.TabStop = false;
-            // 
+            //
             // pictureBox2
-            // 
+            //
             pictureBox2.Image = (Image)resources.GetObject("pictureBox2.Image");
             pictureBox2.Location = new Point(10, 720);
             pictureBox2.Name = "pictureBox2";
@@ -142,9 +175,9 @@ namespace HotelSystem
             pictureBox2.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox2.TabIndex = 11;
             pictureBox2.TabStop = false;
-            // 
+            //
             // pictureBox1
-            // 
+            //
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
             pictureBox1.Location = new Point(10, 620);
             pictureBox1.Name = "pictureBox1";
@@ -152,9 +185,9 @@ namespace HotelSystem
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 10;
             pictureBox1.TabStop = false;
-            // 
+            //
             // picRoom
-            // 
+            //
             picRoom.Image = (Image)resources.GetObject("picRoom.Image");
             picRoom.Location = new Point(10, 520);
             picRoom.Name = "picRoom";
@@ -162,9 +195,9 @@ namespace HotelSystem
             picRoom.SizeMode = PictureBoxSizeMode.Zoom;
             picRoom.TabIndex = 9;
             picRoom.TabStop = false;
-            // 
+            //
             // picDashboard
-            // 
+            //
             picDashboard.Image = (Image)resources.GetObject("picDashboard.Image");
             picDashboard.Location = new Point(10, 420);
             picDashboard.Name = "picDashboard";
@@ -172,9 +205,9 @@ namespace HotelSystem
             picDashboard.SizeMode = PictureBoxSizeMode.Zoom;
             picDashboard.TabIndex = 8;
             picDashboard.TabStop = false;
-            // 
+            //
             // picBoxHotelLogo
-            // 
+            //
             picBoxHotelLogo.Image = (Image)resources.GetObject("picBoxHotelLogo.Image");
             picBoxHotelLogo.Location = new Point(20, 20);
             picBoxHotelLogo.Name = "picBoxHotelLogo";
@@ -182,9 +215,9 @@ namespace HotelSystem
             picBoxHotelLogo.SizeMode = PictureBoxSizeMode.Zoom;
             picBoxHotelLogo.TabIndex = 7;
             picBoxHotelLogo.TabStop = false;
-            // 
+            //
             // btnReports
-            // 
+            //
             btnReports.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             btnReports.Cursor = Cursors.Hand;
             btnReports.FlatAppearance.BorderSize = 0;
@@ -203,9 +236,9 @@ namespace HotelSystem
             btnReports.TextAlign = ContentAlignment.MiddleLeft;
             btnReports.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnReports.UseVisualStyleBackColor = false;
-            // 
+            //
             // btnPayments
-            // 
+            //
             btnPayments.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             btnPayments.Cursor = Cursors.Hand;
             btnPayments.FlatAppearance.BorderSize = 0;
@@ -225,9 +258,9 @@ namespace HotelSystem
             btnPayments.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnPayments.UseVisualStyleBackColor = false;
             btnPayments.Click += btnPayments_Click;
-            // 
+            //
             // btnReservation
-            // 
+            //
             btnReservation.BackColor = Color.FromArgb(49, 90, 145);
             btnReservation.Cursor = Cursors.Hand;
             btnReservation.FlatAppearance.MouseDownBackColor = Color.FromArgb(39, 75, 125);
@@ -244,9 +277,9 @@ namespace HotelSystem
             btnReservation.TextAlign = ContentAlignment.MiddleLeft;
             btnReservation.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnReservation.UseVisualStyleBackColor = false;
-            // 
+            //
             // btnCustomer
-            // 
+            //
             btnCustomer.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             btnCustomer.Cursor = Cursors.Hand;
             btnCustomer.FlatAppearance.BorderSize = 0;
@@ -264,9 +297,9 @@ namespace HotelSystem
             btnCustomer.TextAlign = ContentAlignment.MiddleLeft;
             btnCustomer.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnCustomer.UseVisualStyleBackColor = false;
-            // 
+            //
             // btnRoom
-            // 
+            //
             btnRoom.AutoSize = true;
             btnRoom.BackColor = Color.Transparent;
             btnRoom.Cursor = Cursors.Hand;
@@ -287,9 +320,9 @@ namespace HotelSystem
             btnRoom.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnRoom.UseVisualStyleBackColor = false;
             btnRoom.Click += btnRoom_Click;
-            // 
+            //
             // btnDashboard
-            // 
+            //
             btnDashboard.Cursor = Cursors.Hand;
             btnDashboard.FlatAppearance.BorderSize = 0;
             btnDashboard.FlatAppearance.MouseDownBackColor = Color.FromArgb(49, 90, 145);
@@ -308,9 +341,9 @@ namespace HotelSystem
             btnDashboard.TextAlign = ContentAlignment.MiddleLeft;
             btnDashboard.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnDashboard.UseVisualStyleBackColor = false;
-            // 
+            //
             // lblTitle
-            // 
+            //
             lblTitle.AutoSize = true;
             lblTitle.BackColor = Color.Transparent;
             lblTitle.Font = new Font("Segoe UI", 22.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -320,9 +353,9 @@ namespace HotelSystem
             lblTitle.Size = new Size(466, 50);
             lblTitle.TabIndex = 7;
             lblTitle.Text = "Reservation Management";
-            // 
+            //
             // lblSubtitle
-            // 
+            //
             lblSubtitle.AutoSize = true;
             lblSubtitle.BackColor = Color.Transparent;
             lblSubtitle.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
@@ -332,9 +365,9 @@ namespace HotelSystem
             lblSubtitle.Size = new Size(345, 23);
             lblSubtitle.TabIndex = 8;
             lblSubtitle.Text = "Create, update, and track room reservations";
-            // 
+            //
             // txtSearch
-            // 
+            //
             txtSearch.BackColor = Color.White;
             txtSearch.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtSearch.ForeColor = Color.FromArgb(148, 163, 184);
@@ -343,9 +376,9 @@ namespace HotelSystem
             txtSearch.Size = new Size(249, 27);
             txtSearch.TabIndex = 10;
             txtSearch.Text = "Search by Customer, Room or ID...";
-            // 
+            //
             // lblFrom
-            // 
+            //
             lblFrom.AutoSize = true;
             lblFrom.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblFrom.ForeColor = Color.FromArgb(51, 65, 85);
@@ -354,9 +387,9 @@ namespace HotelSystem
             lblFrom.Size = new Size(78, 23);
             lblFrom.TabIndex = 11;
             lblFrom.Text = "Check In";
-            // 
+            //
             // dtpFrom
-            // 
+            //
             dtpFrom.CustomFormat = "dd/MM/yyyy";
             dtpFrom.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             dtpFrom.Format = DateTimePickerFormat.Custom;
@@ -364,9 +397,9 @@ namespace HotelSystem
             dtpFrom.Name = "dtpFrom";
             dtpFrom.Size = new Size(320, 27);
             dtpFrom.TabIndex = 12;
-            // 
+            //
             // dtpTo
-            // 
+            //
             dtpTo.CalendarMonthBackground = Color.White;
             dtpTo.CustomFormat = "dd/MM/yyyy";
             dtpTo.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
@@ -375,9 +408,9 @@ namespace HotelSystem
             dtpTo.Name = "dtpTo";
             dtpTo.Size = new Size(327, 27);
             dtpTo.TabIndex = 13;
-            // 
+            //
             // lblTo
-            // 
+            //
             lblTo.AutoSize = true;
             lblTo.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblTo.ForeColor = Color.Black;
@@ -386,34 +419,34 @@ namespace HotelSystem
             lblTo.Size = new Size(93, 23);
             lblTo.TabIndex = 14;
             lblTo.Text = "Check Out";
-            // 
+            //
             // dgvReservations
-            // 
+            //
             dgvReservations.AllowUserToAddRows = false;
             dgvReservations.AllowUserToDeleteRows = false;
             dgvReservations.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvReservations.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvReservations.BackgroundColor = Color.White;
             dgvReservations.BorderStyle = BorderStyle.None;
-            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = Color.FromArgb(241, 245, 249);
-            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle1.ForeColor = Color.FromArgb(51, 65, 85);
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
-            dgvReservations.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = Color.FromArgb(241, 245, 249);
+            dataGridViewCellStyle3.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle3.ForeColor = Color.FromArgb(51, 65, 85);
+            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
+            dgvReservations.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
             dgvReservations.ColumnHeadersHeight = 40;
             dgvReservations.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvReservations.Columns.AddRange(new DataGridViewColumn[] { colResID, colCustomer, colRoom, colCheckIn, colCheckOut, colStatus });
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = Color.White;
-            dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle2.ForeColor = Color.FromArgb(51, 65, 85);
-            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(239, 246, 255);
-            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(51, 65, 85);
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
-            dgvReservations.DefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle4.BackColor = Color.White;
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle4.ForeColor = Color.FromArgb(51, 65, 85);
+            dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(239, 246, 255);
+            dataGridViewCellStyle4.SelectionForeColor = Color.FromArgb(51, 65, 85);
+            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.False;
+            dgvReservations.DefaultCellStyle = dataGridViewCellStyle4;
             dgvReservations.GridColor = Color.FromArgb(226, 232, 240);
             dgvReservations.Location = new Point(465, 573);
             dgvReservations.MultiSelect = false;
@@ -423,68 +456,71 @@ namespace HotelSystem
             dgvReservations.RowHeadersWidth = 62;
             dgvReservations.RowTemplate.Height = 28;
             dgvReservations.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvReservations.Size = new Size(1081, 525);
+            dgvReservations.Size = new Size(1082, 525);
             dgvReservations.TabIndex = 15;
-            // 
+            //
             // colResID
-            // 
+            //
             colResID.FillWeight = 50F;
-            colResID.HeaderText = "Reservation ID";
+            colResID.HeaderText = "Reservation Code";
             colResID.MinimumWidth = 8;
             colResID.Name = "colResID";
             colResID.ReadOnly = true;
             colResID.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
+            //
             // colCustomer
-            // 
+            //
             colCustomer.FillWeight = 110F;
             colCustomer.HeaderText = "Customer Name";
             colCustomer.MinimumWidth = 8;
             colCustomer.Name = "colCustomer";
             colCustomer.ReadOnly = true;
             colCustomer.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
+            //
             // colRoom
-            // 
+            //
             colRoom.FillWeight = 75F;
             colRoom.HeaderText = "Room No.";
             colRoom.MinimumWidth = 8;
             colRoom.Name = "colRoom";
             colRoom.ReadOnly = true;
             colRoom.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
+            //
             // colCheckIn
-            // 
+            //
             colCheckIn.FillWeight = 105F;
             colCheckIn.HeaderText = "Check In";
             colCheckIn.MinimumWidth = 8;
             colCheckIn.Name = "colCheckIn";
             colCheckIn.ReadOnly = true;
             colCheckIn.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
+            //
             // colCheckOut
-            // 
+            //
             colCheckOut.FillWeight = 105F;
             colCheckOut.HeaderText = "Check Out";
             colCheckOut.MinimumWidth = 8;
             colCheckOut.Name = "colCheckOut";
             colCheckOut.ReadOnly = true;
             colCheckOut.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
+            //
             // colStatus
-            // 
+            //
             colStatus.FillWeight = 85F;
             colStatus.HeaderText = "Status";
             colStatus.MinimumWidth = 8;
             colStatus.Name = "colStatus";
             colStatus.ReadOnly = true;
             colStatus.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
+            //
             // pnlNewReservation
-            // 
+            //
             pnlNewReservation.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlNewReservation.BorderStyle = BorderStyle.FixedSingle;
+            pnlNewReservation.Controls.Add(lbltotalamount);
+            pnlNewReservation.Controls.Add(txtTotalAmount);
             pnlNewReservation.Controls.Add(btnConfirmReg);
+            pnlNewReservation.Controls.Add(btnUpdateReservation);
             pnlNewReservation.Controls.Add(btnCancel);
             pnlNewReservation.Controls.Add(lblReservationID);
             pnlNewReservation.Controls.Add(textBox1);
@@ -501,11 +537,33 @@ namespace HotelSystem
             pnlNewReservation.Controls.Add(lblTo);
             pnlNewReservation.Location = new Point(410, 146);
             pnlNewReservation.Name = "pnlNewReservation";
-            pnlNewReservation.Size = new Size(1081, 358);
+            pnlNewReservation.Size = new Size(1224, 388);
             pnlNewReservation.TabIndex = 17;
-            // 
+            //
+            // lbltotalamount
+            //
+            lbltotalamount.AutoSize = true;
+            lbltotalamount.FlatStyle = FlatStyle.Flat;
+            lbltotalamount.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lbltotalamount.Location = new Point(934, 70);
+            lbltotalamount.Name = "lbltotalamount";
+            lbltotalamount.Size = new Size(116, 23);
+            lbltotalamount.TabIndex = 36;
+            lbltotalamount.Text = "Total amount";
+            lbltotalamount.Click += lbltotalamount_Click;
+            //
+            // txtTotalAmount
+            //
+            txtTotalAmount.BackColor = Color.FromArgb(240, 243, 249);
+            txtTotalAmount.Location = new Point(939, 106);
+            txtTotalAmount.Name = "txtTotalAmount";
+            txtTotalAmount.ReadOnly = true;
+            txtTotalAmount.Size = new Size(280, 28);
+            txtTotalAmount.TabIndex = 35;
+            txtTotalAmount.TabStop = false;
+            //
             // btnConfirmReg
-            // 
+            //
             btnConfirmReg.BackColor = Color.FromArgb(0, 100, 150);
             btnConfirmReg.Cursor = Cursors.Hand;
             btnConfirmReg.FlatStyle = FlatStyle.Flat;
@@ -515,12 +573,27 @@ namespace HotelSystem
             btnConfirmReg.Name = "btnConfirmReg";
             btnConfirmReg.Size = new Size(346, 64);
             btnConfirmReg.TabIndex = 18;
-            btnConfirmReg.Text = "Confirm Regestration";
+            btnConfirmReg.Text = "Confirm Reservation";
             btnConfirmReg.UseVisualStyleBackColor = false;
-            // 
+            //
+            // btnUpdateReservation
+            //
+            btnUpdateReservation.BackColor = Color.FromArgb(30, 60, 95);
+            btnUpdateReservation.Cursor = Cursors.Hand;
+            btnUpdateReservation.Enabled = false;
+            btnUpdateReservation.FlatStyle = FlatStyle.Flat;
+            btnUpdateReservation.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnUpdateReservation.ForeColor = Color.White;
+            btnUpdateReservation.Location = new Point(500, 286);
+            btnUpdateReservation.Name = "btnUpdateReservation";
+            btnUpdateReservation.Size = new Size(188, 64);
+            btnUpdateReservation.TabIndex = 23;
+            btnUpdateReservation.Text = "Update Reservation";
+            btnUpdateReservation.UseVisualStyleBackColor = false;
+            //
             // btnCancel
-            // 
-            btnCancel.BackColor = Color.FromArgb(210, 55, 55);
+            //
+            btnCancel.BackColor = Color.FromArgb(100, 116, 139);
             btnCancel.Cursor = Cursors.Hand;
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -529,91 +602,139 @@ namespace HotelSystem
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(188, 64);
             btnCancel.TabIndex = 19;
-            btnCancel.Text = "Cancel";
+            btnCancel.Text = "Clear Form";
             btnCancel.UseVisualStyleBackColor = false;
-            // 
+            //
+            // btnCancelReservation
+            //
+            btnCancelReservation.BackColor = Color.FromArgb(210, 55, 55);
+            btnCancelReservation.Cursor = Cursors.Hand;
+            btnCancelReservation.Enabled = false;
+            btnCancelReservation.FlatStyle = FlatStyle.Flat;
+            btnCancelReservation.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnCancelReservation.ForeColor = Color.White;
+            btnCancelReservation.Location = new Point(1320, 515);
+            btnCancelReservation.Name = "btnCancelReservation";
+            btnCancelReservation.Size = new Size(220, 34);
+            btnCancelReservation.TabIndex = 20;
+            btnCancelReservation.Text = "Cancel Reservation";
+            btnCancelReservation.UseVisualStyleBackColor = false;
+            //
+            // btnCheckIn
+            //
+            btnCheckIn.BackColor = Color.FromArgb(34, 139, 94);
+            btnCheckIn.Cursor = Cursors.Hand;
+            btnCheckIn.Enabled = false;
+            btnCheckIn.FlatStyle = FlatStyle.Flat;
+            btnCheckIn.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnCheckIn.ForeColor = Color.White;
+            btnCheckIn.Location = new Point(1000, 515);
+            btnCheckIn.Name = "btnCheckIn";
+            btnCheckIn.Size = new Size(120, 34);
+            btnCheckIn.TabIndex = 21;
+            btnCheckIn.Text = "Check In";
+            btnCheckIn.UseVisualStyleBackColor = false;
+            //
+            // btnCheckOut
+            //
+            btnCheckOut.BackColor = Color.FromArgb(34, 104, 150);
+            btnCheckOut.Cursor = Cursors.Hand;
+            btnCheckOut.Enabled = false;
+            btnCheckOut.FlatStyle = FlatStyle.Flat;
+            btnCheckOut.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnCheckOut.ForeColor = Color.White;
+            btnCheckOut.Location = new Point(1130, 515);
+            btnCheckOut.Name = "btnCheckOut";
+            btnCheckOut.Size = new Size(120, 34);
+            btnCheckOut.TabIndex = 22;
+            btnCheckOut.Text = "Check Out";
+            btnCheckOut.UseVisualStyleBackColor = false;
+            //
             // lblReservationID
-            // 
+            //
             lblReservationID.AutoSize = true;
             lblReservationID.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblReservationID.Location = new Point(748, 180);
             lblReservationID.Name = "lblReservationID";
             lblReservationID.Size = new Size(127, 23);
             lblReservationID.TabIndex = 34;
-            lblReservationID.Text = "Reservation ID";
-            // 
+            lblReservationID.Text = "Reservation Code";
+            //
             // textBox1
-            // 
+            //
             textBox1.BackColor = Color.FromArgb(240, 243, 249);
             textBox1.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             textBox1.Location = new Point(748, 208);
             textBox1.Name = "textBox1";
-            textBox1.Size = new Size(351, 30);
+            textBox1.ReadOnly = true;
+            textBox1.Size = new Size(280, 30);
             textBox1.TabIndex = 33;
-            // 
+            textBox1.TabStop = false;
+            //
             // txtRoomType
-            // 
+            //
             txtRoomType.BackColor = Color.FromArgb(240, 243, 249);
             txtRoomType.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtRoomType.Location = new Point(748, 102);
+            txtRoomType.Location = new Point(625, 104);
             txtRoomType.Name = "txtRoomType";
             txtRoomType.ReadOnly = true;
-            txtRoomType.Size = new Size(351, 30);
+            txtRoomType.Size = new Size(280, 30);
             txtRoomType.TabIndex = 32;
-            // 
+            //
             // cmbAdults
-            // 
+            //
             cmbAdults.BackColor = Color.White;
             cmbAdults.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             cmbAdults.ForeColor = Color.FromArgb(20, 35, 55);
             cmbAdults.FormattingEnabled = true;
-            cmbAdults.Location = new Point(22, 102);
+            cmbAdults.Location = new Point(15, 102);
             cmbAdults.Name = "cmbAdults";
-            cmbAdults.Size = new Size(320, 31);
+            cmbAdults.Size = new Size(280, 31);
             cmbAdults.TabIndex = 31;
-            // 
+            //
             // lblAdults
-            // 
+            //
             lblAdults.AutoSize = true;
             lblAdults.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblAdults.Location = new Point(22, 70);
+            lblAdults.Location = new Point(16, 70);
             lblAdults.Name = "lblAdults";
             lblAdults.Size = new Size(87, 23);
             lblAdults.TabIndex = 30;
             lblAdults.Text = "Customer";
-            // 
+            //
             // lblChildren
-            // 
+            //
             lblChildren.AutoSize = true;
             lblChildren.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblChildren.Location = new Point(748, 70);
+            lblChildren.Location = new Point(627, 70);
             lblChildren.Name = "lblChildren";
             lblChildren.Size = new Size(100, 23);
             lblChildren.TabIndex = 29;
             lblChildren.Text = "Room Type";
-            // 
+            //
             // cmbRooms
-            // 
+            //
             cmbRooms.BackColor = Color.White;
             cmbRooms.ForeColor = Color.FromArgb(20, 35, 55);
             cmbRooms.FormattingEnabled = true;
-            cmbRooms.Location = new Point(377, 102);
+            cmbRooms.Location = new Point(317, 104);
             cmbRooms.Name = "cmbRooms";
-            cmbRooms.Size = new Size(336, 28);
+            cmbRooms.Size = new Size(280, 28);
             cmbRooms.TabIndex = 27;
-            // 
+            cmbRooms.SelectedIndexChanged += cmbRooms_SelectedIndexChanged_1;
+            //
             // lblRoom
-            // 
+            //
             lblRoom.AutoSize = true;
             lblRoom.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblRoom.Location = new Point(377, 70);
+            lblRoom.Location = new Point(321, 74);
             lblRoom.Name = "lblRoom";
             lblRoom.Size = new Size(57, 23);
             lblRoom.TabIndex = 26;
             lblRoom.Text = "Room";
-            // 
+            //
             // lblReservationInfo
-            // 
+            //
             lblReservationInfo.AutoSize = true;
             lblReservationInfo.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblReservationInfo.ForeColor = Color.FromArgb(30, 45, 65);
@@ -622,9 +743,9 @@ namespace HotelSystem
             lblReservationInfo.Size = new Size(264, 30);
             lblReservationInfo.TabIndex = 22;
             lblReservationInfo.Text = "Reservation Information";
-            // 
+            //
             // panel1
-            // 
+            //
             panel1.BackColor = Color.FromArgb(6, 40, 62);
             panel1.Controls.Add(lblTitle);
             panel1.Controls.Add(lblSubtitle);
@@ -632,45 +753,21 @@ namespace HotelSystem
             panel1.Name = "panel1";
             panel1.Size = new Size(1240, 140);
             panel1.TabIndex = 18;
-            // 
-            // btnlogout
-            // 
-            btnlogout.BackColor = Color.FromArgb(6, 40, 62);
-            btnlogout.FlatAppearance.BorderSize = 0;
-            btnlogout.FlatStyle = FlatStyle.Flat;
-            btnlogout.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnlogout.ForeColor = Color.White;
-            btnlogout.Location = new Point(50, 1034);
-            btnlogout.Name = "btnlogout";
-            btnlogout.Size = new Size(288, 62);
-            btnlogout.TabIndex = 17;
-            btnlogout.Text = "Logout";
-            btnlogout.TextAlign = ContentAlignment.MiddleLeft;
-            btnlogout.UseVisualStyleBackColor = false;
-            // 
-            // piclogout
-            // 
-            piclogout.BackColor = Color.Transparent;
-            piclogout.Image = (Image)resources.GetObject("piclogout.Image");
-            piclogout.Location = new Point(10, 1045);
-            piclogout.Margin = new Padding(3, 4, 3, 4);
-            piclogout.Name = "piclogout";
-            piclogout.Size = new Size(40, 40);
-            piclogout.SizeMode = PictureBoxSizeMode.Zoom;
-            piclogout.TabIndex = 19;
-            piclogout.TabStop = false;
-            // 
+            //
             // ReservationForm
-            // 
+            //
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
-            ClientSize = new Size(1645, 1175);
+            ClientSize = new Size(1646, 1175);
             Controls.Add(panel1);
             Controls.Add(pnlNewReservation);
             Controls.Add(dgvReservations);
             Controls.Add(pnlSidebar);
             Controls.Add(txtSearch);
+            Controls.Add(btnCancelReservation);
+            Controls.Add(btnCheckIn);
+            Controls.Add(btnCheckOut);
             MinimumSize = new Size(978, 691);
             Name = "ReservationForm";
             StartPosition = FormStartPosition.CenterScreen;
@@ -679,6 +776,7 @@ namespace HotelSystem
             Load += FrmReservationManagement_Load;
             pnlSidebar.ResumeLayout(false);
             pnlSidebar.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)piclogout).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox4).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox3).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).EndInit();
@@ -691,7 +789,6 @@ namespace HotelSystem
             pnlNewReservation.PerformLayout();
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)piclogout).EndInit();
             ResumeLayout(false);
             PerformLayout();
 
@@ -722,7 +819,11 @@ namespace HotelSystem
         private System.Windows.Forms.PictureBox picBoxHotelLogo;
         private System.Windows.Forms.Panel pnlNewReservation;
         private System.Windows.Forms.Button btnCancel;
+        private System.Windows.Forms.Button btnCancelReservation;
+        private System.Windows.Forms.Button btnCheckIn;
+        private System.Windows.Forms.Button btnCheckOut;
         private System.Windows.Forms.Button btnConfirmReg;
+        private System.Windows.Forms.Button btnUpdateReservation;
         private System.Windows.Forms.Label lblReservationInfo;
         private System.Windows.Forms.Button btnDashboard;
         private System.Windows.Forms.PictureBox picRoom;
@@ -742,6 +843,7 @@ namespace HotelSystem
         private System.Windows.Forms.Panel panel1;
         private Button btnlogout;
         private PictureBox piclogout;
+        private TextBox txtTotalAmount;
+        private Label lbltotalamount;
     }
 }
-

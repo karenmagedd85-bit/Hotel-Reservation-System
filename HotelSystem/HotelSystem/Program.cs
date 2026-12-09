@@ -5,9 +5,18 @@ namespace HotelSystem
         [STAThread]
         static void Main()
         {
-            ApplicationConfiguration.Initialize();
-            Nav.Start();                    // opens the login page
-            Application.Run(Nav.Context);   // the app stays alive while pages switch
+            try
+            {
+                ApplicationConfiguration.Initialize();
+                Nav.Start();
+                Application.Run(Nav.Context);
+            }
+            catch (System.Exception ex)
+            {
+                System.Windows.Forms.MessageBox.Show(
+                    ex.ToString(),
+                    "Startup error");
+            }
         }
     }
 }
