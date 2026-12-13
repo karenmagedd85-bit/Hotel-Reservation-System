@@ -135,7 +135,7 @@ The TCP server uses asynchronous accept, read, and write operations. It starts a
 
 - HotelServer listens on port 5000 by default and binds to all local network adapters.
 - Start the HotelServer project and click Start Server.
-- For a same-computer demo, open Hotel Network from the Dashboard and connect to IP 127.0.0.1, port 5000.
+- For a same-computer demo, click **New Hotel Client** and connect to IP 127.0.0.1, port 5000.
 - Click New Hotel Client again to open a second independent client window and connect it to the same address and port.
 - For another computer, enter the server computer's LAN IP address and allow inbound TCP traffic on port 5000 in Windows Firewall.
 - Messages are UTF-8 JSON objects terminated by a newline. Types include client_message, reservation_update, server_notice, server_reply, ping, and error.
