@@ -1,6 +1,6 @@
 # Grand Hotel Management System
 
-## Project overview
+## Project description
 
 The Grand Hotel Management System is a Windows desktop application for hotel staff. It combines room inventory, guest records, reservations, payments, operational reports, and TCP reception messaging in one Visual Studio solution.
 
